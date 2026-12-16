@@ -70,7 +70,7 @@ function wav(d,rate){const n=d.length,b=new DataView(new ArrayBuffer(44+n*2)),u=
   for(let i=0;i<n;i++)b.setInt16(44+i*2,clamp(d[i],-1,1)*32767,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 const hush=wav(new Float32Array(16000),8000);
 function wakeAudio(){
-  if(muted)return;
+  if(muted||role==='tv')return;   // the TV is never touched, so the phone plays its sounds
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
   if(!quiet){quiet=new Audio(hush);quiet.loop=true}
   if(quiet.paused)quiet.play().catch(()=>{});
@@ -151,7 +151,7 @@ const SOUND={
   tada(){[392,523,659,784].forEach((f,i)=>tone(f,f,i==3?.5:.12,'triangle',.3,i*.1))},
   beat(i){tone(140,45,.16,'sine',.75);if(i%2)noise(.09,1900,900,.8,.35);noise(.04,7000,6000,1,.15,.2);const b=[98,98,117,131][i%4];tone(b,b,.13,'square',.13);tone(b*2,b*2,.1,'square',.09,.2)}
 };
-const S=Object.fromEntries(Object.keys(SOUND).map(k=>[k,(...a)=>{if(BUZZ[k])post({t:'haptic',k:BUZZ[k]});if(muted)return;plain?playClip(k,a):SOUND[k](...a)}]));
+const S=Object.fromEntries(Object.keys(SOUND).map(k=>[k,(...a)=>{if(BUZZ[k])post({t:'haptic',k:BUZZ[k]});if(role==='tv'){post({t:'sound',k,a});return}if(muted)return;plain?playClip(k,a):SOUND[k](...a)}]));
 
 // ---------- small drawing helpers
 const dot=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};
@@ -529,6 +529,7 @@ function setRole(v){if(role===v)return;role=v;for(const k of['tv','tray'])docume
 const slotOf=id=>slots.find(s=>s.state==='away'&&s.id===id);
 const ON={
   // on the phone
+  sound(o){if(role==='tv'||!Object.hasOwn(SOUND,o.k))return;if(!ac||ac.state!=='running')wakeAudio();if(!muted)plain?playClip(o.k,o.a||[]):SOUND[o.k](...(o.a||[]))},
   ready(){setRole('tray');post({t:'hello',hat,muted,awake:!m.asleep});m.asleep=true;hint()},
   gone(){const a=m.asleep;setRole('solo');m.asleep=a;hint()},
   ate(o){const s=slotOf(o.id);if(s)renew(s)},
@@ -540,7 +541,7 @@ const ON={
   phone(){if(role==='tv')post({t:'ready'})},
   hello(o){hat=o.hat|0;m.hat=hat%HATS.length;setMute(!!o.muted);if(o.awake&&m.asleep)wake()},
   throw(o){if(role==='tv')arrive(o)},
-  wake(){if(role==='tv'&&m.asleep){wakeAudio();wake()}},
+  wake(){if(role==='tv'&&m.asleep)wake()},
   mute(o){setMute(o.v)}
 };
 for(const k of['tv','tray'])document.body.classList.toggle(k,role===k);

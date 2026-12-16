@@ -32,6 +32,7 @@ An app that talks to other devices on the Wi-Fi needs `NSLocalNetworkUsageDescri
 - **To add a food:** draw it in `FOOD` (about 96 units across), give it a crumb color in `CRUMB`, and a reaction in `DO` under the same name. New sounds go in `SOUND`, and `BUZZ` says which ones the phone should also tap out.
 - About 8% of throws miss and hit him on the head (`misses()`), never twice in a row.
 - Every sixth food ends in a big burp and a new hat.
+- **The phone plays every sound, the TV's included.** No one touches the TV's web view, and on a real iPhone it stayed silent, so `tv` sends each sound to the phone as a `sound` message.
 - Sound may only start when a finger lifts, never on touch-down, and a silent clip has to loop underneath or iPhones mute it in silent mode. Don't simplify `wakeAudio()`.
 - No flashing lights: the disco's lights drift on purpose.
 
