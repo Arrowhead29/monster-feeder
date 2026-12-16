@@ -14,18 +14,24 @@ COLORS = ["red", "orange", "yellow", "green", "blue", "purple", "pink"]
 # Things that make sense to count, as he'd say them.
 MANY = {"apple": "apples", "banana": "bananas", "egg": "eggs", "donut": "donuts", "lemon": "lemons",
         "rocket": "rockets", "duck": "ducks", "sock": "socks", "carrot": "carrots", "flower": "flowers"}
+# Just the thing itself, for patterns and letters. Cheese stays out of the letter game: its C sounds like "ch".
+NAME = {"icecream": "Ice cream", "gum": "Candy", "disco": "Disco ball", "jelly": "Jello",
+        **{k: k.capitalize() for k in WANT if k not in ("icecream", "gum", "disco", "jelly")}}
+PLURAL = ("beans", "peas", "grapes")
 NUMBERS = ["one", "two", "three", "four", "five"]
 
 
 def that_is(k):
     thing = WANT[k].removeprefix("some ")
-    plural = k in ("beans", "peas", "grapes")
-    return f"Oh, those are {thing}!" if plural else f"Oh, that's {thing}!"
+    return f"Oh, those are {thing}!" if k in PLURAL else f"Oh, that's {thing}!"
 
 
 LINES = {
-    "order": "Order up!", "free": "Free play!", "hungry": "I'm so hungry!", "oops": "Whoops!",
-    "full": "Ahh. I'm so full!", "hat": "Ooh! A new hat!",
+    "order": "Order up!", "free": "Free play!", "oops": "Whoops!",
+    "full": "Ahh. I'm so full!", "hat": "Wow! A new hat!",
+    "breakfast": "Breakfast time!", "lunch": "Lunch time!", "dinner": "Dinner time!",
+    "hooray": "Hooray! You fed me all day!", "prize": "Wow! You won a prize!", "night": "Good night!",
+    "next": "What comes next?",
     "yes1": "Yes! Yummy!", "yes2": "You got it!", "yes3": "Mmm, thank you!", "yes4": "That's the one!",
     "yes5": "Yay! Delicious!", "yes6": "Good job!",
     **{f"want_{k}": f"I want {v}!" for k, v in WANT.items()},
@@ -36,5 +42,8 @@ LINES = {
     **{f"n{i + 1}": f"{n.capitalize()}!" for i, n in enumerate(NUMBERS)},
     "n4": "Four!", "yes_pink": "Yes! It's pink!", "yes_green": "Yes! It's green!",
     "want_carrot": "I want a crunchy carrot!", "want_lemon": "I want a sour lemon!",
+    **{f"name_{k}": f"{NAME[k]}!" for k in WANT},
+    **{f"letter_{c}": f"I want something that starts with the letter {c}!" for c in sorted({NAME[k][0] for k in WANT} - {"C"}) + ["C"]},
+    **{f"starts_{k}": f"{NAME[k]} start{'' if k in PLURAL else 's'} with {NAME[k][0]}!" for k in WANT if k != "cheese"},
     **{f"count_{k}_{i}": f"I want {NUMBERS[i - 1]} {v}!" for k, v in MANY.items() for i in range(2, 6)},
 }

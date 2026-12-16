@@ -29,12 +29,14 @@ An app that talks to other devices on the Wi-Fi needs `NSLocalNetworkUsageDescri
 
 - It's for kids 2 to 6: nothing to read, no timers, and no way to lose. Keep it that way.
 - Two modes, picked on the start screen with picture buttons. **Free Play** is the original: he eats anything. **Order Up** is the game. Holding the home button goes back to the start.
-- **Order Up:** he asks for something out loud and in a thought bubble: a food (`match`), a color (`color`) or a number of one food (`count`). Five orders make a meal, which ends in the big burp and a new hat.
-  - `SKILL` lists the steps. Three clean orders in a row move up one, two with mistakes move down one, and nothing on screen says so.
+- **Order Up:** he asks for something out loud and in a thought bubble: a food (`match`), a color (`color`), a number of one food (`count`), a first letter (`letter`) or what comes next (`pattern`). Five orders make a meal, which ends in the big burp and a new hat.
+  - **A game is one day:** breakfast, lunch and dinner (`COURSES`), with the window's sky to match, then `party`, a prize that flies to the shelf, `bedtime` and "The End". `PRIZES` has eight; the shelf remembers how many he's won.
+  - `SKILL` lists the steps. Two clean orders in a row move up one, two with mistakes move down one, and nothing on screen says so. About half the orders come from the current step and the rest from the six before it. Only add steps at the end: the step is saved as a number.
   - A wrong food is named and handed back, and the right one wiggles; a second mistake also fades the others. Keep this milder than the right answer's reaction, or kids pick wrong on purpose.
   - The screen with the monster runs the orders (`newOrder`, `judge`, `settle`) and tells the tray what to lay out (`table`, `clue`).
-  - Planned next: letter sounds ("something that starts with B") and patterns, then monster friends as prizes.
-- **His voice** is one mp3 per line in `Voice/`; `Voice/lines.py` lists them. `Tools/make_voice.py` generates any that are missing, and `Tools/pack_voice.py` packs them into `voice.json`. Kyle may record his own: same file names, then pack again.
+  - Letters use what he calls each food (`LETTER`), and `ALSO` keeps out wrong answers a child could argue for. Cheese is left out because its C sounds like "ch".
+  - Ideas for later: adding ("I have two, I want five"), rhymes, and monster friends as prizes.
+- **His voice** is one mp3 per line in `Voice/`; `Voice/lines.py` lists them. `Tools/make_voice.py` generates any that are missing, and `Tools/pack_voice.py` packs them into `voice.json`. Kyle may record his own: same file names, then pack again. He found the first, deeper voice a little scary, so it's now high, sing-song and wobbly. `Tools/goofy.py` has the styles.
 - It has three roles, set by `GAME_ROLE` and changed live by `setRole`. `solo` is everything on one screen. When a TV connects, the TV runs `tv` (just the monster) and the phone switches to `tray` (just the food).
 - The screens talk through `post()` and the `ON` table of messages. A throw leaves the phone as `throw`; the TV answers `ate` or `back`, and `back` drops the food onto its plate again.
 - **To add a food:** draw it in `FOOD` (about 96 units across), give it a crumb color in `CRUMB`, and a reaction in `DO` under the same name. Add it to `lines.py` and make its clips. If it's plainly one color, add it to `COLORS`. New sounds go in `SOUND`, and `BUZZ` says which ones the phone should also tap out.

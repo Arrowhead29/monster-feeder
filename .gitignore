@@ -7,3 +7,5 @@ build/
 *.p8
 *.pem
 *_signing_key
+
+*.pyc
