@@ -1,0 +1,40 @@
+"""Every line the monster says in Order Up, by clip name. One mp3 per line lives next to this file.
+
+To use your own voice, record over any mp3 here (same name), then run Tools/pack_voice.py.
+"""
+WANT = {
+    "apple": "an apple", "donut": "a donut", "broccoli": "some broccoli", "pepper": "a hot pepper",
+    "icecream": "an ice cream", "lemon": "a lemon", "sock": "a stinky sock", "beans": "some beans",
+    "gum": "some candy", "popcorn": "some popcorn", "duck": "a rubber duck", "disco": "a disco ball",
+    "watermelon": "some watermelon", "cheese": "some cheese", "jelly": "some jello", "magnet": "a magnet",
+    "clock": "a clock", "flower": "a flower", "egg": "an egg", "lollipop": "a lollipop", "milk": "some milk",
+    "peas": "some peas", "rocket": "a rocket", "banana": "a banana", "carrot": "a carrot", "grapes": "some grapes",
+}
+COLORS = ["red", "orange", "yellow", "green", "blue", "purple", "pink"]
+# Things that make sense to count, as he'd say them.
+MANY = {"apple": "apples", "banana": "bananas", "egg": "eggs", "donut": "donuts", "lemon": "lemons",
+        "rocket": "rockets", "duck": "ducks", "sock": "socks", "carrot": "carrots", "flower": "flowers"}
+NUMBERS = ["one", "two", "three", "four", "five"]
+
+
+def that_is(k):
+    thing = WANT[k].removeprefix("some ")
+    plural = k in ("beans", "peas", "grapes")
+    return f"Oh, those are {thing}!" if plural else f"Oh, that's {thing}!"
+
+
+LINES = {
+    "order": "Order up!", "free": "Free play!", "hungry": "I'm so hungry!", "oops": "Whoops!",
+    "full": "Ahh. I'm so full!", "hat": "Ooh! A new hat!",
+    "yes1": "Yes! Yummy!", "yes2": "You got it!", "yes3": "Mmm, thank you!", "yes4": "That's the one!",
+    "yes5": "Yay! Delicious!", "yes6": "Good job!",
+    **{f"want_{k}": f"I want {v}!" for k, v in WANT.items()},
+    **{f"no_{k}": that_is(k) for k in WANT},
+    **{f"color_{c}": f"I want something {c}!" for c in COLORS},
+    **{f"yes_{c}": f"Yes! {c.capitalize()}!" for c in COLORS},
+    **{f"not_{c}": f"Oh, that's {c}!" for c in COLORS},
+    **{f"n{i + 1}": f"{n.capitalize()}!" for i, n in enumerate(NUMBERS)},
+    "n4": "Four!", "yes_pink": "Yes! It's pink!", "yes_green": "Yes! It's green!",
+    "want_carrot": "I want a crunchy carrot!", "want_lemon": "I want a sour lemon!",
+    **{f"count_{k}_{i}": f"I want {NUMBERS[i - 1]} {v}!" for k, v in MANY.items() for i in range(2, 6)},
+}

@@ -27,6 +27,14 @@ final class GameLink: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         config.userContentController.addUserScript(WKUserScript(
             source: "window.GAME_ROLE = '\(screen.rawValue)'",
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // His recorded lines. Only the phone needs them, since it plays the sound for both screens.
+        if screen == .phone,
+           let file = Bundle.main.url(forResource: "voice", withExtension: "json"),
+           let voice = try? String(contentsOf: file, encoding: .utf8) {
+            config.userContentController.addUserScript(WKUserScript(
+                source: "window.VOICE = \(voice)",
+                injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
 
         let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = self

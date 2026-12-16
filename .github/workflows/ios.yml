@@ -42,6 +42,13 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             2>&1 | tee build.log
 
+      - name: Check the game made it into the app
+        run: |
+          app=build/DerivedData/Build/Products/Release-iphoneos/MonsterFeeder.app
+          for f in game.html voice.json LilitaOne.woff2; do
+            [ -s "$app/$f" ] && echo "$f is in" || { echo "::error::$f is missing from the app"; exit 1; }
+          done
+
       - name: Compiler errors
         if: failure()
         run: |
