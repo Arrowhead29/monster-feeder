@@ -20,6 +20,7 @@ Native Swift (SwiftUI, with UIKit where it's needed), iOS 17 and later, no third
   - `GameView.swift` hosts it in a web view, passes messages between the two screens, and turns the game's events into haptics.
 - `Tools/art.py`: `sheets` draws every pose, food, hat and prize large, to check them; `icon` redraws the app icon from him.
 - `Tools/web_version.py`: writes the web page version of `game.html`, for the artifact Kyle tries changes in first.
+- `Tools/tests/`: checks to run before shipping (see Testing).
 - `Config/Info.plist`: only what the build settings can't hold.
 
 The Xcode project picks up new files in `MonsterFeeder/` by itself, so never edit the project file to add one.
@@ -60,6 +61,29 @@ Kyle asked for it to look professional and polished but still kid friendly and p
 - Foods are drawn once per size and then stamped (`food(k)`). In the game, call that and not `FOOD[k]()`.
 - Fire and puffs are drawn together in `drawClouds`, layer by layer, so they join into one flame or cloud.
 - After changing art, run `Tools/art.py sheets` and look. If he changed, run `Tools/art.py icon` too.
+
+## Testing
+
+These play the real `game.html` in a test browser. They need Python's `playwright` (with Chromium) and `Pillow`.
+
+- `Tools/tests/day.py`, and again with `tv`: plays a whole day to The End and checks thousands of orders. Run both after any change to the game.
+- `Tools/tests/sound.py` and `Tools/tests/tv_sound.py`: his voice, mute, every clip and every reaction's sound. Run both after touching sound or the two-screen messages.
+- `Tools/tests/reactions.py`: pictures of every reaction, to look over after an art change.
+
+A pass ends with an empty `errors []` and nothing listed as bad or silent. They can't show what only a real iPhone or TV does: silent mode, the AirPlay delay, or how his voice comes across.
+
+## Ideas Kyle hasn't picked from yet
+
+1. Feed him a kid's own drawings, from a photo.
+2. A Christmas makeover.
+3. Saying the child's name, and family recordings for his voice.
+4. Secret combos: two foods in a row that set off something special.
+5. Monster friends who visit.
+6. Prizes you can play with.
+7. Adding and memory games in Order Up.
+8. A sneaky dad mode.
+9. Two players.
+10. A grown-ups page.
 
 ## Building and shipping
 
