@@ -18,6 +18,7 @@ Native Swift (SwiftUI, with UIKit where it's needed), iOS 17 and later, no third
   - `game.html` is the whole game: drawing, physics, foods, reactions and synthesised sounds, in one file with no libraries.
   - `voice.json` is his packed voice. Don't edit it, and don't make it a `.js` file: Xcode may leave those out of the app.
   - `GameView.swift` hosts it in a web view, passes messages between the two screens, and turns the game's events into haptics.
+- `Tools/art.py`: `sheets` draws every pose, food, hat and prize large, to check them; `icon` redraws the app icon from him.
 - `Tools/web_version.py`: writes the web page version of `game.html`, for the artifact Kyle tries changes in first.
 - `Config/Info.plist`: only what the build settings can't hold.
 
@@ -39,12 +40,26 @@ An app that talks to other devices on the Wi-Fi needs `NSLocalNetworkUsageDescri
 - **His voice** is one mp3 per line in `Voice/`; `Voice/lines.py` lists them. `Tools/make_voice.py` generates any that are missing, and `Tools/pack_voice.py` packs them into `voice.json`. Kyle may record his own: same file names, then pack again. He found the first, deeper voice a little scary, so it's now high, sing-song and wobbly. `Tools/goofy.py` has the styles.
 - It has three roles, set by `GAME_ROLE` and changed live by `setRole`. `solo` is everything on one screen. When a TV connects, the TV runs `tv` (just the monster) and the phone switches to `tray` (just the food).
 - The screens talk through `post()` and the `ON` table of messages. A throw leaves the phone as `throw`; the TV answers `ate` or `back`, and `back` drops the food onto its plate again.
-- **To add a food:** draw it in `FOOD` (about 96 units across), give it a crumb color in `CRUMB`, and a reaction in `DO` under the same name. Add it to `lines.py` and make its clips. If it's plainly one color, add it to `COLORS`. New sounds go in `SOUND`, and `BUZZ` says which ones the phone should also tap out.
+- **To add a food:** draw it in `FOOD` (about 96 units across, never past 64 from the middle, in the style below), give it a crumb color in `CRUMB`, and a reaction in `DO` under the same name. Add it to `lines.py` and make its clips. If it's plainly one color, add it to `COLORS`. New sounds go in `SOUND`, and `BUZZ` says which ones the phone should also tap out.
 - About 8% of throws miss and hit him on the head (`misses()`), never twice in a row.
 - In Free Play, every sixth food ends in a big burp and a new hat.
 - **The phone plays every sound, the TV's included.** No one touches the TV's web view, and on a real iPhone it stayed silent, so `tv` sends each sound to the phone as a `sound` message.
 - Sound may only start when a finger lifts, never on touch-down, and a silent clip has to loop underneath or iPhones mute it in silent mode. Don't simplify `wakeAudio()`.
 - No flashing lights: the disco's lights drift on purpose.
+
+## The art
+
+Kyle asked for it to look professional and polished but still kid friendly and playful. Everything shares one style, so keep to it:
+
+- Light comes from the upper left. Each thing has a gradient fill, a soft shade at the lower right and one clean highlight.
+- Each has a smooth outline in a dark shade of its own color, never black: 3 wide on foods, 5 on him and about 4 on hats.
+- `inked(outline, fill, path, inside)` does the outline and fill, and clips anything drawn `inside`. `glow` and `fade` are gradients, `cord` is an outlined line, and `gloss`, `shade`, `leaf` and `cherry` are the finishing touches.
+- Parts of him that join are drawn under one outline (`joined`), so no line crosses where they meet.
+- Teeth start on the lip's own curve. Nothing on his face may float: Kyle spotted a tooth that did.
+- He changes color through `skin()`, which tints his outline and shading too. Use `pal` for anything that's part of him.
+- Foods are drawn once per size and then stamped (`food(k)`). In the game, call that and not `FOOD[k]()`.
+- Fire and puffs are drawn together in `drawClouds`, layer by layer, so they join into one flame or cloud.
+- After changing art, run `Tools/art.py sheets` and look. If he changed, run `Tools/art.py icon` too.
 
 ## Building and shipping
 
