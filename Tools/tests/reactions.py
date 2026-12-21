@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw
 from common import GAME,OUT
 only=sys.argv[1:]
-T={'rocket':[.7,1.3,3.2],'gum':[.7,1.35,1.8],'disco':[1,2.2],'pepper':[.6,1.6,2.4],'egg':[.7,1.9,2.6],'cheese':[.9,1.5],'magnet':[1.1,1.9],'flower':[1.0,1.5],'peas':[1.2,2.3],'banana':[.6,1.2],'sock':[.5,1.4],'duck':[.3,1.2],'milk':[.6,1.2]}
+T={'rocket':[.7,1.3,3.2],'gum':[.7,1.35,1.8],'disco':[1,2.2],'pepper':[.6,1.6,2.4],'egg':[.7,1.9,2.6],'cheese':[.9,1.5],'magnet':[1.1,1.9],'flower':[1.0,1.5],'peas':[1.2,2.3],'banana':[.6,1.2],'sock':[.5,1.4],'duck':[.3,1.2],'milk':[.6,1.2],'burger':[.75,1.3,2.15,3.2],'hotdog':[.25,1.2],'corn':[.6,1.25,1.95],'cupcake':[1,1.8,2.15],'spaghetti':[.6,1.4,2.3]}
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':402,'height':700}); e=[]; pg.on('pageerror',lambda x:e.append(str(x)))
     pg.goto((GAME/'game.html').as_uri()); pg.wait_for_timeout(300); pg.click('#goFree'); pg.wait_for_timeout(2600)

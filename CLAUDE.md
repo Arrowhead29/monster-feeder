@@ -37,7 +37,7 @@ An app that talks to other devices on the Wi-Fi needs `NSLocalNetworkUsageDescri
   - `SKILL` lists the steps. Two clean orders in a row move up one, two with mistakes move down one, and nothing on screen says so. About half the orders come from the current step and the rest from the six before it. Only add steps at the end: the step is saved as a number.
   - A wrong food is named and handed back, and the right one wiggles; a second mistake also fades the others. Keep this milder than the right answer's reaction, or kids pick wrong on purpose.
   - The screen with the monster runs the orders (`newOrder`, `judge`, `settle`) and tells the tray what to lay out (`table`, `clue`).
-  - Letters use what he calls each food (`LETTER`), and `ALSO` keeps out wrong answers a child could argue for. Cheese is left out because its C sounds like "ch".
+  - Letters use what he calls each food (`LETTER`), and `ALSO` (a string of letters per food) keeps out wrong answers a child could argue for, like "noodles" for spaghetti. Cheese and the cheeseburger are left out because their C sounds like "ch".
   - `size` lays out one food at two or three sizes from `GROW` and asks for the big or little one (biggest or littlest with three). A plate's `z` is its size, and it travels with a throw and in `table` and `clue`.
   - `SHAPE` lists only foods nobody could argue are round or long. The bubble shows the shape sorter hole it would fit. `not` shows the food under a no sign, and any other food is right.
   - Ideas for later: adding ("I have two, I want five"), rhymes, and monster friends as prizes.
@@ -46,6 +46,7 @@ An app that talks to other devices on the Wi-Fi needs `NSLocalNetworkUsageDescri
 - The screens talk through `post()` and the `ON` table of messages. A throw leaves the phone as `throw`; the TV answers `ate` or `back`, and `back` drops the food onto its plate again.
 - **To add a food:** draw it in `FOOD` (about 96 units across, never past 64 from the middle, in the style below), give it a crumb color in `CRUMB`, and a reaction in `DO` under the same name. Add it to `lines.py` and make its clips. If it's plainly one color, add it to `COLORS`. New sounds go in `SOUND`, and `BUZZ` says which ones the phone should also tap out.
 - About 8% of throws miss and hit him on the head (`misses()`), never twice in a row.
+- Reactions change him through the pose `P` (defaults in `NOPOSE`). `fat` (the cheeseburger) widens his body most at the belly, with his arms and feet moving out to match, and only as far as the screen has room for. `dog` and `flap` are the hot dog's ears, `cross`, `frost` and `lick` the cupcake's, `noodle` and `sauce` the spaghetti's, and `cob` with `hx` the corn, which his hands follow.
 - In Free Play, every sixth food ends in a big burp and a new hat.
 - **The phone plays every sound, the TV's included.** No one touches the TV's web view, and on a real iPhone it stayed silent, so `tv` sends each sound to the phone as a `sound` message.
 - Sound may only start when a finger lifts, never on touch-down, and a silent clip has to loop underneath or iPhones mute it in silent mode. Don't simplify `wakeAudio()`.
