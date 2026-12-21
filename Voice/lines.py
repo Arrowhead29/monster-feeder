@@ -19,6 +19,8 @@ NAME = {"icecream": "Ice cream", "gum": "Candy", "disco": "Disco ball", "jelly":
         **{k: k.capitalize() for k in WANT if k not in ("icecream", "gum", "disco", "jelly")}}
 PLURAL = ("beans", "peas", "grapes")
 NUMBERS = ["one", "two", "three", "four", "five"]
+# "The big one", and with three sizes "the biggest one".
+SIZES = ["big", "little", "biggest", "littlest"]
 
 
 def that_is(k):
@@ -46,4 +48,11 @@ LINES = {
     **{f"letter_{c}": f"I want something that starts with the letter {c}!" for c in sorted({NAME[k][0] for k in WANT} - {"C"}) + ["C"]},
     **{f"starts_{k}": f"{NAME[k]} start{'' if k in PLURAL else 's'} with {NAME[k][0]}!" for k in WANT if k != "cheese"},
     **{f"count_{k}_{i}": f"I want {NUMBERS[i - 1]} {v}!" for k, v in MANY.items() for i in range(2, 6)},
+    **{f"size_{w}": f"I want the {w} one!" for w in SIZES},
+    **{f"yes_{w}": f"Yes! The {w} one!" for w in SIZES},
+    "is_big": "Oh, that's a big one!", "is_little": "Oh, that's a little one!", "is_middle": "Oh, that's the middle one!",
+    "shape_round": "I want something round!", "shape_long": "I want something long!",
+    "is_round": "Oh, that one's round!", "is_long": "Oh, that one's long!",
+    "yes_round": "Yes! It's round!", "yes_long": "Yes! It's long!",
+    **{f"but_{k}": f"I want anything but {v.removeprefix('some ')}!" for k, v in WANT.items()},
 }

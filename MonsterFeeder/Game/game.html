@@ -480,18 +480,21 @@ let lastBurp=fed;
 const COLORS={red:['#e8321f',['apple','pepper','magnet']],orange:['#ff8a1f',['carrot']],yellow:['#ffcf26',['banana','lemon','cheese','duck']],green:['#3fa650',['broccoli','peas']],blue:['#2f7ccf',['clock','beans']],purple:['#9456ea',['grapes','flower']],pink:['#ff5fae',['donut','gum','jelly']]};
 const colorOf={};for(const c in COLORS)for(const k of COLORS[c][1])colorOf[k]=c;
 const MANY=['apple','banana','egg','donut','lemon','rocket','duck','sock','carrot','flower'];
-const SKILL=[['match',2],['match',3],['match',4],['color',2],['color',3],['color',4],['count',2,2,2],['count',2,2,3],['count',3,2,4],['count',3,3,5],['pattern',2,['AB']],['letter',2],['pattern',3,['AB','AAB']],['letter',3],['pattern',3,['ABB','ABC']],['letter',4]];
+const SKILL=[['match',2],['match',3],['match',4],['color',2],['color',3],['color',4],['count',2,2,2],['count',2,2,3],['count',3,2,4],['count',3,3,5],['pattern',2,['AB']],['letter',2],['pattern',3,['AB','AAB']],['letter',3],['pattern',3,['ABB','ABC']],['letter',4],['size',2],['not',3],['shape',3],['size',3],['not',4],['shape',4]];
 // What he calls each thing starts with this. Cheese stays out: its C sounds like "ch".
 const LETTER={apple:'A',donut:'D',broccoli:'B',pepper:'P',icecream:'I',lemon:'L',sock:'S',beans:'B',gum:'C',popcorn:'P',duck:'D',disco:'D',watermelon:'W',jelly:'J',magnet:'M',clock:'C',flower:'F',egg:'E',lollipop:'L',milk:'M',peas:'P',rocket:'R',banana:'B',carrot:'C',grapes:'G'};
 const ALSO={clock:'A',duck:'R',pepper:'H',lemon:'S',gum:'G'};      // "alarm clock", "rubber duck": never the wrong answer for those letters
+// Round or long: only things nobody could argue about. GROW is how big one food is laid out for "the big one" and "the biggest".
+const SHAPE={round:['apple','donut','disco','clock'],long:['banana','carrot','pepper','rocket','peas']},shapeOf={};for(const v in SHAPE)for(const k of SHAPE[v])shapeOf[k]=v;
+const GROW={2:[.6,1.15],3:[.58,.84,1.12]},same=(a,b)=>abs(a-b)<.01;
 const COURSES=['breakfast','lunch','dinner'];let course=0,toSay='';
 const MEAL=5,shuffle=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 let mode='free',order=null,meal=0,skill=0,streak=0,slips=0,nextAt=0,starT=-9;
 // monster-skill is from before letters and patterns. Anyone who had reached colors starts on the new steps.
 try{const v=localStorage.getItem('monster-level'),old=+localStorage.getItem('monster-skill')||0;skill=clamp(v===null?(old>=3?10:old):+v||0,0,SKILL.length-1)}catch{}
 const keepSkill=()=>{try{localStorage.setItem('monster-level',skill)}catch{}},keepPrizes=()=>{try{localStorage.setItem('monster-prizes',prizes)}catch{}};
-const wants=k=>order.type==='color'?colorOf[k]===order.color:order.type==='letter'?LETTER[k]===order.letter:k===order.k;
-const askLines=()=>({color:()=>['color_'+order.color],count:()=>[`count_${order.k}_${order.n}`],match:()=>['want_'+order.k],letter:()=>['letter_'+order.letter],pattern:()=>[...order.seq.map(k=>'name_'+k),'next']})[order.type]();
+const wants=(k,z=1)=>({color:()=>colorOf[k]===order.color,letter:()=>LETTER[k]===order.letter,size:()=>k===order.k&&same(z,order.z),not:()=>k!==order.k,shape:()=>shapeOf[k]===order.shape})[order.type]?.()??k===order.k;
+const askLines=()=>({color:()=>['color_'+order.color],count:()=>[`count_${order.k}_${order.n}`],match:()=>['want_'+order.k],letter:()=>['letter_'+order.letter],size:()=>['size_'+order.word],shape:()=>['shape_'+order.shape],not:()=>['but_'+order.k],pattern:()=>[...order.seq.map(k=>'name_'+k),'next']})[order.type]();
 // he asks; a pattern is read out one picture at a time
 function ask(...first){const p=order.type==='pattern';order.r0=T+(first.length?1.3:0);start('ask',p?{d:order.seq.length*BEAT+1.4}:{});idle=p?-order.seq.length*BEAT:0;say(...first,...askLines())}
 const BEAT=.78;
@@ -503,20 +506,27 @@ function newOrder(){
     order={type,k,letter,n:1,foods:[k,...rest]}}
   else if(type==='pattern'){const unit=pick(lo),ks=shuffle(KINDS).slice(0,max(c,new Set(unit).size)),at=i=>ks[unit.charCodeAt(i%unit.length)-65],len=pick([4,5]);
     order={type,k:at(len),seq:Array.from({length:len},(_,i)=>at(i)),n:1,foods:ks}}
+  else if(type==='size'){const k=pick(KINDS.filter(x=>x!==was?.k)),zs=GROW[c],big=Math.random()<.5;
+    order={type,k,n:1,foods:zs.map(()=>k),sizes:zs,z:big?zs[c-1]:zs[0],word:big?c>2?'biggest':'big':c>2?'littlest':'little'}}
+  else if(type==='shape'){const shape=pick(['round','long']),k=pick(SHAPE[shape].filter(x=>x!==was?.k)),rest=shuffle(SHAPE[shape==='round'?'long':'round']).slice(0,c-1);
+    order={type,shape,k,n:1,foods:[k,...rest]}}
   else{const k=pick((type==='count'?MANY:KINDS).filter(x=>x!==was?.k)),rest=shuffle(KINDS.filter(x=>x!==k)).slice(0,c-1);
     order={type,k,n:type==='count'?round(R(lo-.499,hi+.499)):1,foods:[k,...rest]}}
   Object.assign(order,{got:0,miss:0,nag:0,t0:T});idle=0;
-  if(role==='tv')post({t:'table',foods:order.foods});else layTable(order.foods);
+  if(role==='tv')post({t:'table',foods:order.foods,sizes:order.sizes});else layTable(order.foods,order.sizes);
   ask()}
-function clue(lv){const ks=order.foods.filter(wants);if(role==='tv')post({t:'clue',lv,ks});else showClue(lv,ks)}
-const showClue=(lv,ks)=>slots.forEach(s=>{s.clue=ks.includes(s.k)?1:lv>1?-1:0});
+function clue(lv){const ok=order.foods.map((k,i)=>wants(k,order.sizes?.[i]??1)),ks=order.foods.filter((k,i)=>ok[i]),zs=order.sizes?.filter((z,i)=>ok[i]);if(role==='tv')post({t:'clue',lv,ks,zs});else showClue(lv,ks,zs)}
+const showClue=(lv,ks,zs)=>slots.forEach(s=>{s.clue=ks.some((k,i)=>k===s.k&&(!zs||same(zs[i],s.z??1)))?1:lv>1?-1:0});
+// what he says about a wrong one, before asking again
+function nope(s){const o=order,z=s.z??1;if(o.type==='color')return'not_'+colorOf[s.k];if(o.type==='letter')return'starts_'+s.k;if(o.type==='shape'&&shapeOf[s.k])return'is_'+shapeOf[s.k];
+  if(o.type==='size'&&s.k===o.k)return'is_'+(same(z,o.sizes.at(-1))?'big':same(z,o.sizes[0])?'little':'middle');return'no_'+s.k}
 function handBack(s){m.mouth=0;s.state='bounce';s.vx=(s.hx<W/2?-1:1)*R(60,200)*ms;s.vy=-R(480,620)*ms;s.vr=R(-7,7)}
 function judge(s){idle=0;
   if(!order||order.done)return handBack(s);
-  if(!wants(s.k)){order.miss++;handBack(s);S.back();queue=[];start('nope');order.r0=-99;say(order.type==='color'?'not_'+colorOf[s.k]:order.type==='letter'?'starts_'+s.k:'no_'+s.k,order.type==='pattern'?'next':askLines()[0]);clue(order.miss);return}
+  if(!wants(s.k,s.z??1)){order.miss++;handBack(s);S.back();queue=[];start('nope');order.r0=-99;say(nope(s),order.type==='pattern'?'next':askLines()[0]);clue(order.miss);return}
   const k=s.k;order.got++;order.popT=T;m.sv-=4;S.gulp();const done=order.got>=order.n;renew(s,!done);
   if(act&&['ask','nope','bite','tickle'].includes(act.k))act=null;
-  if(done){order.done=true;order.doneT=T;queue=[k];S.ding();const yes=order.type==='color'?'yes_'+order.color:'yes'+(1+Math.floor(Math.random()*6));order.type==='count'?say('n'+order.got,yes):say(order.type==='letter'?'starts_'+k:yes)}
+  if(done){order.done=true;order.doneT=T;queue=[k];S.ding();const yes=order.type==='color'?'yes_'+order.color:order.type==='size'?'yes_'+order.word:order.type==='shape'?'yes_'+order.shape:'yes'+(1+Math.floor(Math.random()*6));order.type==='count'?say('n'+order.got,yes):say(order.type==='letter'?'starts_'+k:yes)}
   else{start('bite',{k2:k});say('n'+order.got)}}
 function settle(){order.paid=true;meal++;starT=T;m.fullT=meal/MEAL;S.sparkle();
   if(order.miss){slips++;streak=0}else{streak++;slips=0}
@@ -525,9 +535,9 @@ function settle(){order.paid=true;meal++;starT=T;m.fullT=meal/MEAL;S.sparkle();
   nextAt=T+.6;if(meal>=MEAL)start('burp')}
 function runOrders(){if(act||queue.length)return;if(toSay&&T>nextAt){say(toSay);toSay='';nextAt=T+1.500;return}if(order?.done&&!order.paid)settle();else if((!order||order.paid)&&T>nextAt)newOrder()}
 // the plates: empty, or just these foods on the seats nearest the middle
-function layTable(ks){ptr.clear();const n=slots.length,seats=role==='tray'?(W>H?[0,2,1,4,3,5]:[2,3,0,1,4,5]):n===6?[2,3,1,4,0,5]:[1,2,0,3];
-  slots.forEach(s=>{s.state='empty';s.clue=0});shuffle(seats.slice(0,ks.length)).forEach((i,j)=>{const s=slots[i];Object.assign(s,{k:ks[j],state:'tray',x:s.hx,y:s.hy,rot:0,pop:-.15*j})})}
-function setTable(){if(mode==='order')layTable([]);else{slots.forEach(s=>{s.k=''});slots.forEach((s,i)=>{const f=fresh();Object.assign(s,{k:f.k,state:'tray',x:s.hx,y:s.hy,rot:0,clue:0,pop:-.08*i})})}}
+function layTable(ks,zs){ptr.clear();const n=slots.length,seats=role==='tray'?(W>H?[0,2,1,4,3,5]:[2,3,0,1,4,5]):n===6?[2,3,1,4,0,5]:[1,2,0,3];
+  slots.forEach(s=>{s.state='empty';s.clue=0;s.z=1});shuffle(seats.slice(0,ks.length)).forEach((i,j)=>{const s=slots[i];Object.assign(s,{k:ks[j],z:zs?.[j]??1,state:'tray',x:s.hx,y:s.hy,rot:0,pop:-.15*j})})}
+function setTable(){if(mode==='order')layTable([]);else{slots.forEach(s=>{s.k=''});slots.forEach((s,i)=>{const f=fresh();Object.assign(s,{k:f.k,z:1,state:'tray',x:s.hx,y:s.hy,rot:0,clue:0,pop:-.08*i})})}}
 // starting, stopping
 function startPlay(v,c=0){mode=v;order=null;meal=0;course=v==='order'?c:0;toSay=v==='order'?COURSES[course]:'';sky=v==='order'?course:1;endCard(false);streak=slips=0;act=null;queue=[];lastBurp=fed;m.fullT=0;m.begs=0;nextAt=T+1.500;m.asleep=false;idle=0;post({t:'asleep',v:false,mode});hint();if(role==='solo')setTable();start('wake')}
 function nap(end){act=null;toSay='';course=0;queue=[];order=null;meal=0;m.fullT=0;m.y=0;parts=[];m.asleep=true;snoreT=1;for(const s of[...slots])if(s.guest){gone(s);post({t:'back',id:s.guest})}tongue=null;if(!end)sky=1;post({t:'asleep',v:true,end});hint();if(end)endCard(true)}
@@ -551,6 +561,14 @@ function bubble(){const o=order;if(!o)return;const a=o.done?clamp(1-(T-o.doneT-.
       if(i<n-1)at(cx,y,sc*(v<1?sin(v*PI*.72)/.771:shown-i<1?1.140:1),0,()=>food(o.seq[i]));
       else if(o.done)at(cx,y,sc*(1+.5*max(0,1-(T-o.doneT)*4)),0,()=>food(o.k));
       else at(cx,y,sc*(1+.07*sin(T*5)),0,()=>{g.setLineDash([11,10]);line('#f0626a',5,()=>g.arc(0,0,42,0,TAU));g.setLineDash([]);word('?',0,4,62)})}}
+  // the same food in two or three sizes, smallest first, with the one he wants bright
+  else if(o.type==='size'){const zs=o.sizes,sum=zs.reduce((a,b)=>a+b),q=min(u*.74,w*.8/(sum*104)),gap=w*.8/sum;let cx=x-w*.4;
+    for(const z of zs){const on=same(z,o.z);cx+=z*gap/2;g.globalAlpha=on?1:.28;at(cx,y+h*.37-50*q*z,q*z*(on&&!o.done?1+.05*sin(T*5):1),0,()=>food(o.k));g.globalAlpha=1;cx+=z*gap/2}}
+  // the hole in a shape sorter that it would fit: round, or long. Lit from the upper left, so its lower right wall catches the light.
+  else if(o.type==='shape')at(x,y,u,sin(T*2)*.05,()=>{const r=o.shape==='round',f=r?ring(0,0,40):slab(-66,-20,132,40,20);if(!r)g.rotate(-.42);
+    inked('#123f46',fade(-40,-40,40,40,'#0d343b','#2a7f88'),f,()=>{at(7,7,1,0,()=>line('rgba(0,20,24,.45)',14,f));at(-5,-5,1,0,()=>line('rgba(170,236,240,.55)',6,f))},4)});
+  // the food with a no sign over it
+  else if(o.type==='not')at(x,y,u,sin(T*2)*.04,()=>{at(0,0,.8,0,()=>food(o.k));const sign=(c,w)=>{line(c,w,()=>g.arc(0,0,50,0,TAU));line(c,w,()=>{g.moveTo(-35,-35);g.lineTo(35,35)})};sign('#8f1533',17);sign('#ff5a5f',10)});
   else{word(o.n,x-min(w*.31,h*.95),y+h*.03,h*.66);
     const rows=o.n>3||o.n>2&&h>w*.5?2:1,cols=Math.ceil(o.n/rows),cw=w*.6/max(cols,2),sc=min(cw/100,h*.9/rows/100);
     for(let i=0;i<o.n;i++){const row=Math.floor(i/cols),inRow=min(cols,o.n-row*cols),got=i<o.got,z=got&&i===o.got-1?1+.4*max(0,1-(T-o.popT)*4):1;const px=x+w*.17+(i%cols-(inRow-1)/2)*cw,py=y+(row-(rows-1)/2)*h*.43;if(!got)dot(px,py,50*sc,'#dcebf1');g.globalAlpha=got?1:.62;at(px,py,sc*z*(got?1:.82),0,()=>food(o.k));g.globalAlpha=1}g.globalAlpha=1}
@@ -571,7 +589,7 @@ function fresh(){const on=slots.map(s=>s.k);let k;for(let i=0;i<30;i++){if(!bag.
 const gone=s=>{const i=slots.indexOf(s);if(i>=0)slots.splice(i,1)};
 function renew(s,again){if(s.guest){gone(s);post({t:'ate',id:s.guest,again});return}
   if(mode==='order'){if(again)Object.assign(s,{state:'tray',x:s.hx,y:s.hy,rot:0,pop:-.12});else s.state='empty';return}
-  const f=fresh();s.k=f.k;s.state='tray';s.x=s.hx;s.y=s.hy;s.pop=-.35;s.rot=0}
+  const f=fresh();s.k=f.k;s.z=1;s.state='tray';s.x=s.hx;s.y=s.hy;s.pop=-.35;s.rot=0}
 function eat(s){if(mode==='order')return judge(s);queue.push(s.k);if(queue.length>3)queue.shift();fed++;m.fullT=min(1,(fed-lastBurp)/6);m.sv-=4;S.gulp();renew(s);idle=0}
 let safe=2,critter=null;
 function misses(){if(mode==='order'&&(skill<2||!order||order.done))return false;if(safe<=0&&Math.random()<.08){safe=1;return true}safe--;return false}
@@ -580,7 +598,7 @@ function bonk(s){s.state='miss';s.t=0;s.bx=s.x;s.by=s.y;s.off=R(-46,46);s.vr=R(-
 let thrown=0;
 function toss(s,tap,vx=0,vy=0){s.state='fly';s.t=0;s.tap=tap;s.vx=clamp(vx,-900,900);s.vy=clamp(vy,-2600,-1500);s.vr=R(-8,8);S.fling();document.body.classList.add('thrown')}
 function arrive(o){if(m.asleep){post({t:'back',id:o.id});return}idle=0;
-  const s={...fresh(),k:o.k,guest:o.id,state:'fly',pop:1,x:W*(.5+(o.x-.5)*.7),y:H+60*fs,hx:MX,hy:H+400,rot:0,t:0,vr:R(-8,8)};slots.push(s);
+  const s={...fresh(),k:o.k,z:o.z??1,guest:o.id,state:'fly',pop:1,x:W*(.5+(o.x-.5)*.7),y:H+60*fs,hx:MX,hy:H+400,rot:0,t:0,vr:R(-8,8)};slots.push(s);
   if(misses()){bonk(s);return}
   const q=mouthAt();if(o.tap||Math.random()<.5){const t=.7,G=2400*fs*.6;s.lob=1;s.G=G;s.lt=t;s.vx=(q.x-s.x)/t;s.vy=(q.y-s.y)/t-G*t/2}
   else{const d=o.x<.5?-1:1,G=2400*fs*.6,up=H*R(.78,.9);s.lob=0;s.G=G;s.wait=.5;s.vy=-Math.sqrt(2*G*up);s.vx=(MX+d*R(150,260)*ms-s.x)/(-s.vy/G)}}
@@ -617,7 +635,7 @@ document.getElementById('mute').onclick=()=>{setMute(!muted);post({t:'mute',v:mu
 
 function stepFood(dt){const q=mouthAt();
   for(const s of[...slots]){s.t+=dt;
-    if(role==='tray'&&s.state==='fly'){s.x+=s.vx*dt;s.y+=s.vy*dt;s.rot+=s.vr*dt;if(s.x<40*fs||s.x>W-40*fs)s.vx*=-.5;if(s.y<-70*fs){s.state='away';s.t=0;s.id=++thrown;post({t:'throw',id:s.id,k:s.k,x:clamp(s.x/W,0,1),tap:!!s.tap})}continue}
+    if(role==='tray'&&s.state==='fly'){s.x+=s.vx*dt;s.y+=s.vy*dt;s.rot+=s.vr*dt;if(s.x<40*fs||s.x>W-40*fs)s.vx*=-.5;if(s.y<-70*fs){s.state='away';s.t=0;s.id=++thrown;post({t:'throw',id:s.id,k:s.k,z:s.z??1,x:clamp(s.x/W,0,1),tap:!!s.tap})}continue}
     if(s.state==='away'){if(s.t>4)renew(s,true);continue}
     if(s.state==='drop'){s.vy+=2400*fs*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.rot+=s.vr*dt;if(s.y>H+80*fs){gone(s);post({t:'back',id:s.guest})}continue}
     if(s.state==='tray')s.pop=min(1,s.pop+dt*3.200);
@@ -812,7 +830,7 @@ function frame(dt){T+=dt;idle+=dt;MX=lerp(MX,MT,min(1,dt*6));
   if(m.dark>.02){const c=['#ff5fae','#3ac0ff','#ffd23f','#7ae06a'];for(let i=0;i<12;i++){g.globalAlpha=m.dark*.38;oval(W/2+sin(T*.8+i*1.700)*W*.48,H*.36+cos(T*.6+i*2.300)*H*.32,34+i%3*12,24+i%3*9,c[i%4],i)}g.globalAlpha=1;at(W/2,48*m.dark-60*(1-m.dark)+ (H>W?20:0),1.100,sin(T)*.1,()=>food('disco'))}
   if(role!=='tray'&&mode==='order'&&!m.asleep){if(course<3)mealStars();bubble();if(P.prize>0)drawPrize(P.prize)}
   full(front);
-  const item=s=>{const p=s.state==='tray'?clamp(s.pop,0,1):1,b=p<1?sin(p*PI*.72)/.771:1,h=s.state==='tray'?s.clue|0:0,w=s.state==='tray'?h>0?sin(T*9)*.12:sin(T*2.200+s.hx)*.04:0;if(p<=0)return;if(h>0){g.globalAlpha=.75+.25*sin(T*5);dot(s.x,s.y,68*fs,glow(s.x,s.y,24*fs,68*fs,'#fffbe0','#fff2a8','#fff2a800'));g.globalAlpha=1}if(h<0)g.globalAlpha=.32;at(s.x,s.y,fs*b*(s.state==='drag'?1.180:h>0?1.080+.07*sin(T*5):1),s.rot+w,()=>food(s.k));g.globalAlpha=1};
+  const item=s=>{const p=s.state==='tray'?clamp(s.pop,0,1):1,b=p<1?sin(p*PI*.72)/.771:1,h=s.state==='tray'?s.clue|0:0,w=s.state==='tray'?h>0?sin(T*9)*.12:sin(T*2.200+s.hx)*.04:0;if(p<=0)return;if(h>0){g.globalAlpha=.75+.25*sin(T*5);{const r=68*fs*max(.8,s.z??1);dot(s.x,s.y,r,glow(s.x,s.y,r*.35,r,'#fffbe0','#fff2a8','#fff2a800'))};g.globalAlpha=1}if(h<0)g.globalAlpha=.32;at(s.x,s.y,fs*b*(s.z??1)*(s.state==='drag'?1.180:h>0?1.080+.07*sin(T*5):1),s.rot+w,()=>food(s.k));g.globalAlpha=1};
   if(!m.asleep||role==='tv')slots.forEach(s=>s.state==='tray'&&item(s));if(critter)drawCritter(dt);
   if(tongue){line('#97283d',36*ms,()=>{g.moveTo(q.x,q.y+6*ms);g.lineTo(tongue.x,tongue.y)});line('#ff7d99',27*ms,()=>{g.moveTo(q.x,q.y+6*ms);g.lineTo(tongue.x,tongue.y)});dot(tongue.x,tongue.y,27*ms,'#97283d');dot(tongue.x,tongue.y,22.500*ms,glow(tongue.x-6*ms,tongue.y-7*ms,2,26*ms,'#ffb0c0','#ff7d99'))}
   slots.forEach(s=>s.state!=='tray'&&s.state!=='away'&&s.state!=='empty'&&item(s));
@@ -850,8 +868,8 @@ const ON={
   ready(){setRole('tray');post({t:'hello',hat,muted,awake:!m.asleep,mode,skill,prizes,course});m.asleep=true;hint()},
   gone(){const a=m.asleep;setRole('solo');m.asleep=a;order=null;meal=0;m.fullT=0;nextAt=T+1;course=min(2,course);toSay=!a&&mode==='order'?COURSES[course]:'';sky=!a&&mode==='order'?course:1;hint();setTable()},
   say(o){speak(o.ks)},
-  table(o){if(role==='tray')layTable(o.foods)},
-  clue(o){if(role==='tray')showClue(o.lv,o.ks)},
+  table(o){if(role==='tray')layTable(o.foods,o.sizes)},
+  clue(o){if(role==='tray')showClue(o.lv,o.ks,o.zs)},
   save(o){if('skill'in o){skill=o.skill;keepSkill()}if('prizes'in o){prizes=o.prizes;keepPrizes()}if('course'in o)course=o.course},
   ate(o){const s=slotOf(o.id);if(s)renew(s,o.again)},
   back(o){const s=slotOf(o.id);if(s){s.state='bounce';s.x=s.hx;s.y=-70*fs;s.vx=0;s.vy=300;s.vr=5}},
@@ -867,9 +885,9 @@ const ON={
   mute(o){setMute(o.v)}
 };
 for(const k of['tv','tray'])document.body.classList.toggle(k,role===k);
-resize();slots.forEach(s=>s.pop=1);hint();addEventListener('resize',()=>{const n=slots.length;resize();if(n!==slots.length&&mode==='order'&&!m.asleep)layTable(order&&!order.done?order.foods:[])});post({t:role==='tv'?'ready':'phone'});document.fonts?.load('30px "Lilita One"').catch(()=>{});
+resize();slots.forEach(s=>s.pop=1);hint();addEventListener('resize',()=>{const n=slots.length;resize();if(n!==slots.length&&mode==='order'&&!m.asleep)layTable(order&&!order.done?order.foods:[],order?.sizes)});post({t:role==='tv'?'ready':'phone'});document.fonts?.load('30px "Lilita One"').catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet?.pause();else if(quiet&&!muted)quiet.play().catch(()=>{});if(ac)(document.hidden?ac.suspend():ac.resume()).catch(()=>{})});
-window.monsterFeeder={kinds:KINDS,receive(o){ON[o.t]?.(o)},get role(){return role},bonk(i=0){bonk(slots[i])},feed(k){if(m.asleep)startPlay('free');queue.push(k);fed++;m.fullT=min(1,(fed-lastBurp)/6)},get order(){return{mode,order:order&&{...order},meal,course,prizes,sky,skill,streak,slips,said:said.slice(-8)}},set skill(v){skill=v},deal(){newOrder();return{...order}},jump(k){queue=[];start(k)},get state(){return{sound:{plain,ac:ac?.state,loop:!!quiet&&!quiet.paused,chans:chans.filter(c=>c.ok).length},act:act?.k,t:act?.t,fed,asleep:m.asleep,hat:m.hat,slots:slots.map(s=>({k:s.k,state:s.state,x:s.x,y:s.y})),mouth:mouthAt(),queue:queue.length,parts:parts.length}}};
+window.monsterFeeder={kinds:KINDS,steps:SKILL.length,receive(o){ON[o.t]?.(o)},get role(){return role},bonk(i=0){bonk(slots[i])},feed(k){if(m.asleep)startPlay('free');queue.push(k);fed++;m.fullT=min(1,(fed-lastBurp)/6)},get order(){return{mode,order:order&&{...order},meal,course,prizes,sky,skill,streak,slips,said:said.slice(-8)}},set skill(v){skill=v},deal(){newOrder();return{...order}},jump(k){queue=[];start(k)},get state(){return{sound:{plain,ac:ac?.state,loop:!!quiet&&!quiet.paused,chans:chans.filter(c=>c.ok).length},act:act?.k,t:act?.t,fed,asleep:m.asleep,hat:m.hat,slots:slots.map(s=>({k:s.k,z:s.z??1,state:s.state,x:s.x,y:s.y})),mouth:mouthAt(),queue:queue.length,parts:parts.length}}};
 requestAnimationFrame(loop);
 }
 </script>
